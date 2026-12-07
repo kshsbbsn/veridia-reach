@@ -1,3 +1,9 @@
+// Veridia Reach — A Starlight Survey: the hand-in program for this entry.
+// It copies game/ and screenshots/ from beside this file to /output and writes
+// /output/dossier.json with the vendored make.fun library. The game itself lives
+// in game/src, written for this bounty; this file only hands it in. Run it
+// locally with: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+//
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -49,6 +55,18 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// ---- hand-in summary (Veridia Reach) ----
+// After the dossier is written, print what was handed in, so a local run shows
+// the entry is complete without opening the output directory.
+if (process.exitCode !== 1) {
+  const gameEntries = readdirSync(join(out, 'game'), { recursive: true });
+  const shotFiles = readdirSync(join(out, 'screenshots'));
+  const dossierBytes = lstatSync(join(out, 'dossier.json')).size;
+  console.log(
+    `Veridia Reach handed in: ${gameEntries.length} game entries, ${shotFiles.length} screenshots, dossier.json ${dossierBytes} bytes.`,
+  );
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
