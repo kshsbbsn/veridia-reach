@@ -343,11 +343,13 @@ export function createRenderer(canvas) {
     ctx.fillText('WASD / arrows — thrust  •  Click — nav beacon  •  E — survey  •  P — pause  •  M — mute', 751, VIEW.height - 22);
     // Minimap, bottom right.
     drawMinimap(state);
-    // Off-screen pointer toward the nearest unsurveyed world.
+    // Off-screen pointer toward the nearest unsurveyed world (clamped camera,
+    // the same one the world is drawn with).
     const target = ui.nextTarget;
     if (target) {
-      const sx = target.x - (state.ship.x - VIEW.width / 2);
-      const sy = target.y - (state.ship.y - VIEW.height / 2);
+      const cam = camera(state.ship);
+      const sx = target.x - cam.x;
+      const sy = target.y - cam.y;
       if (sx < 60 || sx > VIEW.width - 60 || sy < 90 || sy > VIEW.height - 90) {
         const cx = Math.min(Math.max(sx, 70), VIEW.width - 70);
         const cy = Math.min(Math.max(sy, 100), VIEW.height - 100);

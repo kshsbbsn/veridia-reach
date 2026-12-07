@@ -107,6 +107,9 @@ export function createWorld(random) {
     complete: false,
     failed: false,
     refuelled: 0,
+    // Fractional credits owed from the per-frame refuel trickle: a single 1/60 s
+    // frame buys less than one whole credit, so the remainder carries over.
+    refuelRemainder: 0,
   };
 
   function addLog(text) {
@@ -144,6 +147,7 @@ export function createWorld(random) {
     state.complete = false;
     state.failed = false;
     state.refuelled = 0;
+    state.refuelRemainder = 0;
     addLog('Survey ship AURORA launched from Haven Ring.');
     addLog('Mission: survey all 8 planets of the Veridia Reach.');
   }
@@ -213,10 +217,13 @@ export function createWorld(random) {
     const dockDist = Math.hypot(ship.x - state.station.x, ship.y - state.station.y);
     if (dockDist < DOCK_RANGE && ship.fuel < FUEL.tank && state.credits > 0) {
       const want = Math.min(24 * dt, FUEL.tank - ship.fuel);
-      // Whole-credit charges only, so the credit figure never shows fractions.
-      const cost = Math.max(0, Math.min(Math.round(want * FUEL.pricePerUnit), state.credits));
+      // Whole-credit charges only, so the credit figure never shows fractions:
+      // the per-frame fraction accumulates until it buys a whole credit.
+      state.refuelRemainder += want * FUEL.pricePerUnit;
+      const cost = Math.max(0, Math.min(Math.floor(state.refuelRemainder), state.credits));
       const got = cost / FUEL.pricePerUnit;
       if (got > 0.01) {
+        state.refuelRemainder -= cost;
         ship.fuel += got;
         state.credits -= cost;
         state.refuelled += got;
